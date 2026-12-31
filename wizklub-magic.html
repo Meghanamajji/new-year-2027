@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wizklub: A Magical New Year 2027</title>
+<meta name="claude:search" content="An animated 3D New Year 2027 story from Team Wizklub for students and parents. A robot flies out of a portal, celebrates, shares a message for parents and reveals wishes.">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3QgeD0iMyIgeT0iNyIgd2lkdGg9IjI2IiBoZWlnaHQ9IjIyIiByeD0iMTAiIGZpbGw9IiNlZWYyZmYiLz48cmVjdCB4PSI3IiB5PSIxMiIgd2lkdGg9IjE4IiBoZWlnaHQ9IjExIiByeD0iNSIgZmlsbD0iIzE3MTY0YSIvPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTciIHI9IjIiIGZpbGw9IiM2ZmYwZmYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjE3IiByPSIyIiBmaWxsPSIjNmZmMGZmIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSI0IiByPSIzIiBmaWxsPSIjZmZkNDVlIi8+PC9zdmc+Cg==">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;background:#070a24}
+body{height:100vh;height:100dvh;overflow:hidden;color:#f4f6ff;text-align:center;font:600 1.1rem/1.45 'Baloo 2',system-ui,sans-serif;background:radial-gradient(circle at 50% 70%,#35207a,#070a24 70%);transition:filter 1s}
+body.warm{background:radial-gradient(circle at 50% 70%,#8a3f78,#1c1145 75%)}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+header,footer,h1{position:fixed;left:0;right:0;z-index:2;pointer-events:none}
+header{top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:center;padding:10px 4%;font-size:1.6rem}
+i{font-style:normal;color:#ffd45e}
+button{pointer-events:auto;cursor:pointer;font:inherit;border:0;border-radius:40px;padding:11px 28px;color:#211458;background:linear-gradient(#ffeb9b,#ffb627);box-shadow:0 0 30px #ffc83d77}
+button[hidden]{display:none}
+#mute{font-size:.85rem;padding:5px 14px;background:#ffffff20;color:#fff;box-shadow:none}
+h1{top:11%;padding:0 4%;font-size:clamp(1.6rem,5.5vw,3.4rem);line-height:1.12;text-shadow:0 0 24px #6b7cff}
+h1 i{display:block;font-size:1.5em;text-shadow:0 0 30px #ffb627}
+footer{bottom:env(safe-area-inset-bottom,0px);padding:0 4% 18px}
+#caption{max-width:620px;margin:0 auto 10px;padding:10px 20px;border-radius:22px;background:#0b0d33cc}
+#caption:empty{display:none}
+#loader{position:fixed;inset:0;z-index:5;display:grid;place-content:center;gap:16px;background:#050718}
+#code span{position:fixed;bottom:-30px;z-index:1;font:700 .9rem monospace;color:#8df3ff;text-shadow:0 0 8px #3bd;pointer-events:none}
+</style>
+</head><body>
+<canvas id="world"></canvas><div id="code" aria-hidden="true"></div>
+<header><b>Wiz<i>klub</i></b><button id="mute">🔊 Sound on</button></header>
+<h1 id="title" aria-live="polite"></h1>
+<footer><p id="caption" aria-live="polite"></p><button id="action" hidden></button></footer>
+<div id="loader"><p>Charging the robot…</p><button id="start" hidden>Open your surprise ✨</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>/* The Wizklub robot, built from simple shapes */
+const mat = (color, glow = 0) => new THREE.MeshStandardMaterial({color, roughness: .3, metalness: .15, emissive: color, emissiveIntensity: glow});
+function mesh(geo, m, parent, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(x, y, z); o.scale.set(sx, sy, sz); parent.add(o); return o;
+}
+const ball = new THREE.SphereGeometry(1, 32, 24);
+
+function buildRobot() {
+  const white = mat(0xf1f4ff), blue = mat(0x3f7bff, .15), violet = mat(0x7a4dff, .15), dark = mat(0x12123a), cyan = mat(0x6ff0ff, 1);
+  const root = new THREE.Group(), head = new THREE.Group(); root.add(head);
+  head.position.y = .85;
+  mesh(ball, white, head, 0, 0, 0, 1.15, .95, .95);
+  mesh(ball, dark, head, 0, -.02, .4, .9, .66, .62);
+  const eyes = [-.34, .34].map(x => mesh(ball, cyan, head, x, .08, 1.01, .16, .21, .06));
+  const smile = mesh(new THREE.TorusGeometry(.2, .035, 8, 24, Math.PI), cyan, head, 0, -.2, 1.02);
+  smile.rotation.z = Math.PI;
+  [-1, 1].forEach(s => mesh(ball, violet, head, s * 1.12, 0, 0, .2, .32, .32));
+  mesh(new THREE.CylinderGeometry(.04, .04, .4), blue, head, 0, 1.08, 0);
+  const tip = mesh(ball, mat(0xffd45e, 1), head, 0, 1.34, 0, .14);
+  mesh(ball, white, root, 0, -.5, 0, .72, .68, .6);
+  mesh(ball, violet, root, 0, -.45, .52, .24, .24, .12);
+  const limb = (x, y, len, m) => {
+    const g = new THREE.Group(); g.position.set(x, y, 0); root.add(g);
+    mesh(new THREE.CylinderGeometry(.13, .13, len, 16), m, g, 0, -len / 2, 0);
+    mesh(ball, white, g, 0, -len, .03, .2);
+    return g;
+  };
+  return {root, head, eyes, tip, arms: [limb(-.72, -.25, .62, blue), limb(.72, -.25, .62, blue)], legs: [limb(-.32, -1, .5, violet), limb(.32, -1, .5, violet)], pose: 'idle'};
+}
+
+function updateRobot(r, t, look) {
+  const p = r.pose, s = Math.sin(t * 9), [la, ra] = r.arms;
+  let l = -.25, rr = .25;
+  if (p === 'wave') rr = 2.5 + s * .35;
+  if (p === 'dance') { l = -2.2 + s * .5; rr = 2.2 + s * .5; }
+  if (p === 'fly') { l = -1.3; rr = 1.3; }
+  if (p === 'hold') { l = .5; rr = -.5; }
+  la.rotation.z += (l - la.rotation.z) * .2; ra.rotation.z += (rr - ra.rotation.z) * .2;
+  la.rotation.x = ra.rotation.x = p === 'hold' ? -1.2 : 0;
+  r.legs.forEach((g, i) => g.rotation.x = p === 'walk' || p === 'dance' ? s * (i ? .6 : -.6) : 0);
+  r.root.rotation.z = p === 'dance' ? Math.sin(t * 4.5) * .2 : 0;
+  r.head.rotation.y += (look.x * .4 - r.head.rotation.y) * .08;
+  r.head.rotation.x += (look.y * .2 - r.head.rotation.x) * .08;
+  r.head.position.y = .85 + Math.sin(t * 2.5) * .04;
+  const blink = t % 4 > 3.85 ? .03 : .21;
+  r.eyes.forEach(e => e.scale.y = blink);
+  r.tip.scale.setScalar(.14 + Math.sin(t * 6) * .025);
+}
+</script><script>/* 3D world: stars, portal, fireworks, balloons, heart and the story props */
+function buildWorld(canvas) {
+  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, 1, .1, 200);
+  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x3b2275, .9));
+  const sun = new THREE.DirectionalLight(0xffffff, .6); sun.position.set(3, 5, 6); scene.add(sun);
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    camera.userData.z = Math.max(11, 8 / camera.aspect);
+  };
+  addEventListener('resize', resize); resize();
+  camera.position.set(0, 0, camera.userData.z + 5);
+
+  const points = (n, size, spread) => {
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    for (let i = 0; i < n * 3; i++) { pos[i] = spread ? (Math.random() - .5) * spread : 999; col[i] = .6 + Math.random() * .4; }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const o = new THREE.Points(g, new THREE.PointsMaterial({size, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+    o.frustumCulled = false; scene.add(o); return o;
+  };
+  const stars = points(700, .12, 60), sparks = points(1200, .2);
+  const vel = Array.from({length: 1200}, () => ({x: 0, y: 0, z: 0, life: 0}));
+  let next = 0;
+  const colors = [0xffd45e, 0x6ff0ff, 0xb58cff, 0xff8fc7];
+  function firework(x = (Math.random() - .5) * 11, y = 1 + Math.random() * 3.5, color = colors[Math.random() * 4 | 0]) {
+    const c = new THREE.Color(color), pos = sparks.geometry.attributes.position, col = sparks.geometry.attributes.color;
+    for (let k = 0; k < 90; k++) {
+      const i = next = (next + 1) % 1200, a = Math.random() * 7, b = Math.acos(2 * Math.random() - 1), s = .04 + Math.random() * .035;
+      pos.setXYZ(i, x, y, -3); col.setXYZ(i, c.r, c.g, c.b);
+      Object.assign(vel[i], {x: Math.sin(b) * Math.cos(a) * s, y: Math.sin(b) * Math.sin(a) * s, z: Math.cos(b) * s, life: 80});
+    }
+    col.needsUpdate = true;
+  }
+
+  const portal = new THREE.Group(); portal.position.set(0, 0, -2); portal.scale.setScalar(0); scene.add(portal);
+  [0x6ff0ff, 0x7a4dff, 0xffd45e].forEach((c, i) => mesh(new THREE.TorusGeometry(2.3 - i * .4, .09 - i * .02, 12, 80), mat(c, 1), portal));
+
+  const balloons = new THREE.Group(); balloons.visible = false; scene.add(balloons);
+  for (let i = 0; i < 12; i++) {
+    const b = mesh(ball, mat(colors[i % 4], .2), balloons, (i % 2 ? 1 : -1) * (2.8 + Math.random() * 3), Math.random() * 14 - 7, -2 - Math.random() * 3, .4, .52, .4);
+    mesh(new THREE.CylinderGeometry(.02, .02, 2), mat(0xffffff), b, 0, -2, 0);
+  }
+
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -1);
+  shape.bezierCurveTo(-2, .2, -.9, 1.5, 0, .5); shape.bezierCurveTo(.9, 1.5, 2, .2, 0, -1);
+  const heart = mesh(new THREE.ExtrudeGeometry(shape, {depth: .25, bevelThickness: .1, bevelSize: .1}), mat(0xff6fb5, .8), scene, 0, -.9, 1.3, 0);
+
+  /* child at a laptop, then the rocket the child imagines */
+  const child = new THREE.Group(); child.position.set(-1.7, -.9, 0); child.scale.setScalar(0); scene.add(child);
+  const skin = mat(0xc98d68), hair = mat(0x2a1a22), shirt = mat(0xffb627, .1);
+  mesh(ball, skin, child, 0, .55, 0, .48); mesh(ball, hair, child, -.04, .72, -.08, .52, .42, .52);
+  [.16, .4].forEach(x => mesh(ball, hair, child, x, .58, .42, .05));
+  mesh(ball, shirt, child, 0, -.35, 0, .5, .65, .4);
+  mesh(new THREE.BoxGeometry(2, .12, 1), mat(0x7a4dff), child, .5, -.8, .4);
+  const lap = mesh(new THREE.BoxGeometry(.8, .55, .06), mat(0x6ff0ff, .7), child, .8, -.42, .4); lap.rotation.y = -.6;
+  const rocket = new THREE.Group(); rocket.scale.setScalar(0); scene.add(rocket);
+  mesh(new THREE.CylinderGeometry(.35, .35, 1.1, 24), mat(0xf1f4ff, .2), rocket);
+  mesh(new THREE.ConeGeometry(.35, .6, 24), mat(0xff6fb5, .3), rocket, 0, .85, 0);
+  mesh(ball, mat(0x6ff0ff, 1), rocket, 0, .15, .32, .15);
+  mesh(new THREE.ConeGeometry(.25, .7, 16), mat(0xffb627, 1), rocket, 0, -.9, 0).rotation.z = Math.PI;
+
+  const robot = buildRobot(); robot.root.scale.setScalar(0); scene.add(robot.root);
+
+  function tick(t) {
+    stars.rotation.y = t * .01;
+    portal.children.forEach((c, i) => { c.rotation.z = t * (i + 1); c.rotation.y = Math.sin(t + i) * .3; });
+    balloons.children.forEach((b, i) => { b.position.y += .008 + (i % 3) * .003; if (b.position.y > 8) b.position.y = -8; });
+    const pos = sparks.geometry.attributes.position;
+    vel.forEach((v, i) => {
+      if (v.life <= 0) return;
+      v.y -= .0007; v.life--;
+      pos.setXYZ(i, pos.getX(i) + v.x, v.life ? pos.getY(i) + v.y : 999, pos.getZ(i) + v.z);
+    });
+    pos.needsUpdate = true;
+    heart.rotation.y = Math.sin(t * 2) * .4;
+    renderer.render(scene, camera);
+  }
+  return {scene, camera, renderer, portal, balloons, heart, child, rocket, robot, firework, tick};
+}
+</script><script>/* Story, narration and interaction */
+const $ = id => document.getElementById(id);
+const wait = s => new Promise(r => setTimeout(r, s * 1000));
+let W, muted = false, ac, voiceRef, party = false;
+const look = {x: 0, y: 0};
+
+function chime(notes = [523, 659, 784, 1047]) {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (muted || !AC) return;
+  ac = ac || new AC(); ac.resume();
+  notes.forEach((f, i) => {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .13;
+    o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .5);
+  });
+}
+/* Show a caption and read it; resolves when speech ends or after reading time */
+function say(text) {
+  $('caption').textContent = text;
+  gsap.fromTo('#caption', {opacity: 0, y: 15}, {opacity: 1, y: 0});
+  const read = 1.2 + text.length * .06;
+  if (muted || !window.speechSynthesis) return wait(read);
+  speechSynthesis.cancel();
+  return new Promise(done => {
+    const u = voiceRef = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s,.!?’…]/gu, ''));
+    u.pitch = 1.5; u.rate = .98; u.lang = 'en-IN';
+    const timer = setTimeout(done, (read + 4) * 1000);
+    u.onend = u.onerror = () => { clearTimeout(timer); setTimeout(done, 350); };
+    speechSynthesis.speak(u);
+  });
+}
+function title(html) {
+  $('title').innerHTML = html;
+  gsap.fromTo('#title', {opacity: 0, scale: .4, rotationX: -70}, {opacity: 1, scale: 1, rotationX: 0, duration: .8, ease: 'back.out(2)'});
+}
+function ask(label) {
+  const b = $('action'); b.textContent = label; b.hidden = false;
+  return new Promise(r => b.onclick = () => { b.hidden = true; chime(); r(); });
+}
+const pose = p => { if (W) W.robot.pose = p; };
+const move = (o, v) => W && gsap.to(o(), {duration: 1.2, ease: 'power2.inOut', ...v});
+const grow = (key, s) => move(() => (key === 'robot' ? W.robot.root : W[key]).scale, {x: s, y: s, z: s, ease: 'back.out(1.5)'});
+const bot = v => move(() => W.robot.root.position, v);
+const boom = n => { for (let i = 0; i < n; i++) setTimeout(() => W && W.firework(), i * 280); chime([784, 988, 1175, 1568]); };
+
+async function story() {
+  title('');
+  if (W) { W.robot.root.position.set(0, 0, -4); W.balloons.visible = false; }
+  /* 1: arrival */
+  await wait(1); grow('portal', 1); chime([262, 392, 523, 784]);
+  move(() => W.camera.position, {z: W && W.camera.userData.z, duration: 3});
+  await wait(1.6); pose('fly'); grow('robot', 1);
+  if (W) gsap.from(W.robot.root.rotation, {y: Math.PI * 4, duration: 1.8});
+  bot({y: -.2, z: 1.5, duration: 1.8, ease: 'back.out(1.7)'});
+  await wait(2); grow('portal', 0); pose('walk'); bot({z: 2.5}); await wait(1.2); pose('wave');
+  await say('Heyyy! Hello there! 👋');
+  await say('I’ve been waiting for you! I have something very special to share!');
+  /* 2: celebration */
+  pose('idle'); bot({z: 0}); await ask('Touch the magic button ✨');
+  $('caption').textContent = '';
+  for (const n of ['3', '2', '1']) { title(`<i>${n}</i>`); chime([440]); await wait(.9); }
+  title('<i>HAPPY NEW YEAR!</i>'); party = true; if (W) W.balloons.visible = true; boom(10); confetti(90); pose('dance');
+  bot({y: .5, duration: .35, yoyo: true, repeat: 5});
+  await wait(3);
+  title('Team Wizklub wishes you a very Happy New Year<i>2027!</i>');
+  await wait(4); bot({y: -.2, duration: .5});
+  /* 3: message */
+  pose('wave'); title(''); bot({z: 1.5});
+  for (const line of ['To all our wonderful students and amazing parents,', 'Thank you for being a special part of our journey.', 'May this New Year bring happiness, endless creativity, exciting discoveries and wonderful learning adventures.', 'Let’s dream bigger, explore more, learn together and create extraordinary things!', 'With love, Team Wizklub ❤️']) { await say(line); pose('idle'); }
+  /* 4: parents */
+  party = false; document.body.classList.add('warm'); if (W) W.balloons.visible = false;
+  pose('hold'); grow('heart', .65); bot({z: 1});
+  await say('Dear Parents, here’s a little thought…');
+  await say('Who knows? One day, your child might create a website just like this… or something even more extraordinary!');
+  grow('heart', 0); pose('idle'); bot({x: 1.7, z: 0}); grow('child', 1);
+  title('A little idea…');
+  await say('Today, they are learning, exploring and imagining.');
+  title('…becomes a design…'); const code = setInterval(codeRain, 220);
+  await say('Tomorrow, they could become the creators, innovators and dreamers who shape our world.');
+  title('…and then it takes off!');
+  if (W) W.rocket.position.set(0, -1, 1);
+  grow('rocket', 1); move(() => W.rocket.position, {y: 1.8, duration: 3}); pose('dance'); boom(8);
+  await say('Let’s give their imagination wings!');
+  clearInterval(code); grow('child', 0); grow('rocket', 0); bot({x: 0});
+  title('Every big innovation begins with a little imagination.');
+  await say('Let’s inspire little minds to create big wonders!');
+  /* 5: wishes */
+  title(''); pose('wave');
+  await say('Now it’s your turn! What is your biggest wish for 2027?');
+  pose('idle'); await ask('Make a wish for 2027 ✨');
+  const wishes = ['May your dreams become reality.', 'May your creativity know no limits.', 'May every little idea become something extraordinary.', 'May your family be filled with happiness and laughter.', 'May this year bring exciting discoveries and new opportunities.'];
+  let last;
+  for (let again = true; again;) {
+    let w; do w = wishes[Math.random() * wishes.length | 0]; while (w === last); last = w;
+    title(w); pose('dance'); boom(5); confetti(40); await say(w); pose('idle');
+    $('caption').textContent = '';
+    const b = document.createElement('button'); b.textContent = 'Say goodbye 👋'; $('caption').after(b, ' ');
+    again = await Promise.race([ask('Another wish ✨').then(() => true), new Promise(r => b.onclick = () => r(false))]);
+    b.remove(); $('action').hidden = true;
+  }
+  /* 6: goodbye */
+  title(''); pose('wave');
+  await say('Keep dreaming, keep creating and keep smiling!');
+  await say('See you in an amazing 2027!');
+  pose('dance'); await say('Lots of robotic hugs! ❤️');
+  title('<i>WIZKLUB</i>Inspiring Young Minds. Creating Tomorrow.');
+  $('caption').textContent = 'With love, TEAM WIZKLUB.';
+  boom(14); confetti(100); pose('wave'); bot({y: -.6, z: -1, duration: 3});
+  await ask('Replay the magic ↻');
+  document.body.classList.remove('warm'); grow('robot', 0); story();
+}
+function confetti(n) {
+  for (let i = 0; i < n; i++) {
+    const c = document.body.appendChild(document.createElement('div'));
+    c.style.cssText = `position:fixed;z-index:1;top:-20px;left:${Math.random() * 100}%;width:8px;height:14px;pointer-events:none;background:hsl(${Math.random() * 360} 90% 65%)`;
+    gsap.to(c, {y: innerHeight + 40, x: Math.random() * 160 - 80, rotation: 720, rotationX: 900, duration: 2.5 + Math.random() * 2, delay: Math.random(), onComplete: () => c.remove()});
+  }
+}
+function codeRain() {
+  const s = $('code').appendChild(document.createElement('span'));
+  const bits = ['<idea/>', 'if (dream) build();', '{ create }', '★ design', 'robot.fly()', '⚙ invent'];
+  s.textContent = bits[Math.random() * bits.length | 0]; s.style.left = Math.random() * 88 + '%';
+  gsap.to(s, {y: -innerHeight * .8, opacity: 0, duration: 3.5, onComplete: () => s.remove()});
+}
+
+$('mute').onclick = () => {
+  muted = !muted; if (muted && window.speechSynthesis) speechSynthesis.cancel();
+  $('mute').textContent = muted ? '🔇 Sound off' : '🔊 Sound on';
+};
+(function init() {
+  if (!window.gsap) { $('loader').innerHTML = '<h2>Happy New Year 2027!</h2><p>With love, Team Wizklub ❤️</p><p>Connect to the internet and reload to see the animation.</p>'; return; }
+  try { W = buildWorld($('world')); } catch (e) { console.warn('3D unavailable', e); }
+  if (W) {
+    const ray = new THREE.Raycaster(), p = new THREE.Vector2();
+    addEventListener('pointermove', e => { look.x = e.clientX / innerWidth * 2 - 1; look.y = e.clientY / innerHeight * 2 - 1; });
+    $('world').addEventListener('pointerdown', e => {
+      p.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); ray.setFromCamera(p, W.camera);
+      if (!ray.intersectObject(W.robot.root, true).length) return;
+      const old = W.robot.pose; pose('wave'); chime([880, 1320]); setTimeout(() => pose(old), 1400);
+    });
+    let n = 0;
+    (function loop(ms) { const t = (ms || 0) / 1000; if (party && ++n % 45 === 0) W.firework(); updateRobot(W.robot, t, look); W.tick(t); requestAnimationFrame(loop); })();
+  }
+  $('loader').firstElementChild.textContent = W ? 'Turn your sound on' : '3D isn’t available here, but the story is.';
+  $('start').hidden = false;
+  $('start').onclick = () => { $('loader').hidden = true; $('loader').style.display = 'none'; chime(); story(); };
+})();
+</script>
+</body></html>
